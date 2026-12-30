@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HELPDESK · ONEID 통합 고객센터</title>
-  <link rel="stylesheet" href="style.css?v=20261029">
+  <link rel="stylesheet" href="style.css?v=20261230">
 </head>
 <body>
   <header class="topbar">
@@ -43,7 +43,8 @@
     </section>
 
     <div class="tabs" role="tablist">
-      <button class="tab active" data-tab="write" type="button">1:1 문의 · 정지 소명 작성</button>
+      <button class="tab active" data-tab="ai" type="button">🤖 ANIMA AI 상담봇</button>
+      <button class="tab" data-tab="write" type="button">1:1 문의 · 정지 소명 작성</button>
       <button class="tab" data-tab="my" type="button">내 문의 내역 · 답변 확인</button>
       <button class="tab" data-tab="policies" type="button">📜 의회 제정 운영정책</button>
       <button class="tab" data-tab="admin" id="adminTabBtn" type="button">
@@ -53,8 +54,53 @@
 
     <div id="globalNotice" class="notice" hidden role="status"></div>
 
+    <!-- TAB 0: ANIMA AI 상담봇 -->
+    <section id="panel-ai" class="panel">
+      <div class="card ai-bot-card">
+        <div class="card-head">
+          <div>
+            <h2>🤖 ANIMA AI 실시간 상담봇</h2>
+            <p class="sub">ONEID · ATELIER J 전 서비스 이용 안내, 계정 정지 소명 절차, 오류 해결을 24시간 즉시 안내합니다.</p>
+          </div>
+          <select id="aiServiceSelect" class="ai-service-select" aria-label="상담 대상 서비스">
+            <option value="ONEID">상담 서비스: ONEID</option>
+            <option value="ATELIER J">ATELIER J</option>
+            <option value="ANIMA">ANIMA AI</option>
+            <option value="ONE BANK">ONE BANK</option>
+            <option value="NEXUS EXCHANGE">NEXUS EXCHANGE</option>
+            <option value="CURIA">CURIA</option>
+            <option value="VERITAS">VERITAS</option>
+            <option value="CITIZEN PASS">CITIZEN PASS</option>
+            <option value="PIGSTY">PIGSTY</option>
+            <option value="FAKEPRESS">FAKEPRESS</option>
+            <option value="WORDLENS">WORDLENS</option>
+            <option value="기타">기타 / 전체</option>
+          </select>
+        </div>
+
+        <div class="ai-quick-chips" id="aiQuickChips">
+          <button type="button" class="ai-chip" data-q="계정이 정지되었는데 어떻게 소명하나요?">계정 정지 소명 방법</button>
+          <button type="button" class="ai-chip" data-q="ONEID 통합 로그인이 안 될 때 확인해야 할 점이 뭔가요?">ONEID 로그인 오류</button>
+          <button type="button" class="ai-chip" data-q="무료 서버 접속 시 30~50초 걸리는 이유가 뭔가요?">접속 지연 안내</button>
+          <button type="button" class="ai-chip" data-q="의회 제정 운영정책은 어디서 확인하나요?">의회 운영정책</button>
+        </div>
+
+        <div id="aiChatLog" class="ai-chat-log">
+          <div class="ai-msg ai-msg-bot">
+            <div class="ai-avatar">A</div>
+            <div class="ai-bubble">안녕하세요, ATELIER J 통합 고객센터 AI 상담봇 <strong>ANIMA</strong>입니다. 궁금한 점이나 겪고 계신 문제를 말씀해 주세요.</div>
+          </div>
+        </div>
+
+        <form id="aiChatForm" class="ai-chat-form">
+          <input id="aiChatInput" type="text" maxlength="1500" placeholder="ANIMA AI에게 무엇이든 물어보세요..." autocomplete="off" required />
+          <button id="aiSendBtn" class="btn btn-primary" type="submit">전송</button>
+        </form>
+      </div>
+    </section>
+
     <!-- TAB 1: 문의 작성 -->
-    <section id="panel-write" class="panel">
+    <section id="panel-write" class="panel" hidden>
       <div class="card">
         <div class="card-head">
           <div>
@@ -101,6 +147,7 @@
                 <option value="WORDLENS">WORDLENS (AI 단어장)</option>
                 <option value="SONORA">SONORA (웹 DAW 스튜디오)</option>
                 <option value="ATELIER J">ATELIER J (전시관)</option>
+                <option value="ANIMA">ANIMA (자율 신경 가소성 AI)</option>
                 <option value="LIVO">LIVO (리보 · 주변 의료기관 탐색)</option>
                 <option value="IBM 704 VOX">IBM 704 VOX (음성 합성기)</option>
                 <option value="기타">기타 / 전체</option>
@@ -282,6 +329,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=20261119"></script>
+  <script type="module" src="app.js?v=20261230"></script>
 </body>
 </html>

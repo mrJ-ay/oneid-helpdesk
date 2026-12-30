@@ -7,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Literal
 
+import httpx
 import psycopg
 from fastapi import FastAPI, Header, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -566,6 +567,72 @@ def admin_delete_policy(
         if not deleted:
             raise HTTPException(status_code=404, detail="정책을 찾을 수 없습니다.")
     return {"deleted": True, "policy_id": policy_id}
+
+
+ANIMA_API_URL = os.getenv("ANIMA_API_URL", "https://anima-ai-five.vercel.app").rstrip("/")
+
+
+class SupportBotRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=2000)
+    service_name: str = Field(default="ONEID", max_length=64)
+    history: list[dict[str, str]] = Field(default_factory=list)
+
+
+@app.post("/api/support-bot/chat")
+async def support_bot_chat(
+    payload: SupportBotRequest,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    user = get_optional_user(authorization)
+    username = user["username"] if user else "비로그인 방문자"
+
+    context_lines: list[str] = []
+    if user:
+        context_lines.append(
+            f"로그인 유저: {user['nickname']} (@{user['username']}), "
+            f"계정 정지 여부: {'정지됨 - 사유: ' + str(user.get('suspension_reason') or '미기재') if user.get('global_suspended') else '정상'}"
+        )
+
+    if DATABASE_URL:
+        try:
+            with get_connection() as conn:
+                policies = conn.execute(
+                    """
+                    SELECT bill_no, service_name, title
+                    FROM oneid_operating_policies
+                    ORDER BY enacted_at DESC, policy_id DESC
+                    LIMIT 5
+                    """
+                ).fetchall()
+                if policies:
+                    pol_str = ", ".join(f"[{p['service_name']}] {p['title']}({p['bill_no']})" for p in policies)
+                    context_lines.append(f"최근 공포된 의회 운영정책: {pol_str}")
+        except Exception:
+            pass
+
+    try:
+        async with httpx.AsyncClient(timeout=28.0) as client:
+            resp = await client.post(
+                f"{ANIMA_API_URL}/api/helpdesk/chat",
+                json={
+                    "username": username,
+                    "service_name": payload.service_name,
+                    "message": payload.message.strip(),
+                    "history": payload.history[-8:],
+                    "support_context": "\n".join(context_lines),
+                },
+            )
+            data = resp.json()
+            if resp.status_code != 200:
+                raise HTTPException(status_code=502, detail=data.get("detail") or "ANIMA 상담봇 응답 오류")
+            return {
+                "reply": data.get("reply") or "답변을 생성하지 못했습니다.",
+                "suggest_ticket": bool(data.get("suggest_ticket", False)),
+            }
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"ANIMA AI 상담봇 연결 실패: {exc}")
 
 
 app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")

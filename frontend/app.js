@@ -28,11 +28,20 @@ const globalNotice = document.querySelector("#globalNotice");
 
 const tabs = document.querySelectorAll(".tab");
 const panels = {
+  ai: document.querySelector("#panel-ai"),
   write: document.querySelector("#panel-write"),
   my: document.querySelector("#panel-my"),
   policies: document.querySelector("#panel-policies"),
   admin: document.querySelector("#panel-admin"),
 };
+
+const aiServiceSelect = document.querySelector("#aiServiceSelect");
+const aiQuickChips = document.querySelector("#aiQuickChips");
+const aiChatLog = document.querySelector("#aiChatLog");
+const aiChatForm = document.querySelector("#aiChatForm");
+const aiChatInput = document.querySelector("#aiChatInput");
+const aiSendBtn = document.querySelector("#aiSendBtn");
+const aiHistory = [];
 
 const writeModeBadge = document.querySelector("#writeModeBadge");
 const guestFields = document.querySelector("#guestFields");
@@ -625,5 +634,77 @@ document.querySelector("#policyList")?.addEventListener("click", async (e) => {
   renderAuthUI();
   if (params.get("tab") === "policies") {
     switchTab("policies");
+  } else if (params.get("tab") === "write") {
+    switchTab("write");
   }
 })();
+
+// ANIMA AI Support Bot
+function appendAiMessage(role, text, suggestTicket = false) {
+  if (!aiChatLog) return null;
+  const wrap = document.createElement("div");
+  wrap.className = `ai-msg ${role === "user" ? "ai-msg-user" : "ai-msg-bot"}`;
+  const avatar = role === "bot" ? `<div class="ai-avatar">A</div>` : "";
+  const cta =
+    role === "bot" && suggestTicket
+      ? `<div><button type="button" class="ai-ticket-cta">📝 1:1 정식 문의 작성으로 이동 →</button></div>`
+      : "";
+  wrap.innerHTML = `${avatar}<div class="ai-bubble">${escapeHtml(text)}${cta}</div>`;
+  aiChatLog.appendChild(wrap);
+  aiChatLog.scrollTop = aiChatLog.scrollHeight;
+  return wrap;
+}
+
+async function sendAiQuestion(question) {
+  const clean = question.trim();
+  if (!clean || !aiSendBtn) return;
+
+  appendAiMessage("user", clean);
+  aiHistory.push({ role: "user", content: clean });
+  aiSendBtn.disabled = true;
+
+  const loadingEl = appendAiMessage("bot", "ANIMA가 생각하고 답변을 작성 중입니다…");
+  try {
+    const res = await api("/api/support-bot/chat", {
+      method: "POST",
+      body: JSON.stringify({
+        message: clean,
+        service_name: aiServiceSelect ? aiServiceSelect.value : "ONEID",
+        history: aiHistory.slice(-8),
+      }),
+    });
+    if (loadingEl) loadingEl.remove();
+    const reply = res.reply || "답변을 가져오지 못했습니다.";
+    aiHistory.push({ role: "assistant", content: reply });
+    appendAiMessage("bot", reply, Boolean(res.suggest_ticket));
+  } catch (err) {
+    if (loadingEl) loadingEl.remove();
+    appendAiMessage("bot", `오류가 발생했습니다: ${err.message}`, true);
+  } finally {
+    aiSendBtn.disabled = false;
+    aiChatInput?.focus();
+  }
+}
+
+aiChatForm?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const q = aiChatInput.value;
+  aiChatInput.value = "";
+  sendAiQuestion(q);
+});
+
+aiQuickChips?.addEventListener("click", (e) => {
+  const chip = e.target.closest("[data-q]");
+  if (!chip) return;
+  sendAiQuestion(chip.dataset.q);
+});
+
+aiChatLog?.addEventListener("click", (e) => {
+  const cta = e.target.closest(".ai-ticket-cta");
+  if (!cta) return;
+  if (aiServiceSelect && serviceSelect) {
+    const match = Array.from(serviceSelect.options).find((o) => o.value === aiServiceSelect.value);
+    if (match) serviceSelect.value = match.value;
+  }
+  switchTab("write");
+});

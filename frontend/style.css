@@ -512,6 +512,118 @@ textarea {
   border-color: #b7c7be;
 }
 
+/* ANIMA AI Support Bot */
+.ai-service-select {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  background: #fff;
+}
+
+.ai-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.ai-chip {
+  border: 1px solid var(--border);
+  background: #f4f7f5;
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ai-chip:hover {
+  border-color: var(--accent, #173e32);
+  background: #e8f0ec;
+}
+
+.ai-chat-log {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fafcfb;
+  padding: 16px;
+  height: 390px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.ai-msg {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  max-width: 85%;
+}
+
+.ai-msg-user {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.ai-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #173e32;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.82rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.ai-bubble {
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  background: #ffffff;
+  border: 1px solid var(--border);
+}
+
+.ai-msg-user .ai-bubble {
+  background: #173e32;
+  color: #fff;
+  border-color: #173e32;
+}
+
+.ai-ticket-cta {
+  margin-top: 8px;
+  display: inline-block;
+  border: 1px solid #173e32;
+  background: #eef5f2;
+  color: #173e32;
+  border-radius: 8px;
+  padding: 6px 11px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ai-chat-form {
+  display: flex;
+  gap: 10px;
+}
+
+.ai-chat-form input {
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.94rem;
+}
+
 .ticket-top {
   display: flex;
   align-items: center;
