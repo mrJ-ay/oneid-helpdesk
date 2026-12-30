@@ -667,11 +667,11 @@ async function sendAiQuestion(question) {
   try {
     const res = await api("/api/support-bot/chat", {
       method: "POST",
-      body: JSON.stringify({
+      body: {
         message: clean,
         service_name: aiServiceSelect ? aiServiceSelect.value : "ONEID",
         history: aiHistory.slice(-8),
-      }),
+      },
     });
     if (loadingEl) loadingEl.remove();
     const reply = res.reply || "답변을 가져오지 못했습니다.";
